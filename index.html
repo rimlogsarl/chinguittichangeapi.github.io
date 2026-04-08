@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHC — API Paiement Wallet (Wallet Partenaire)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #f8fafc;
+  --bg2:       #ffffff;
+  --bg3:       #f1f5f9;
+  --bg4:       #e8edf5;
+  --border:    #e2e8f0;
+  --border2:   #cbd5e1;
+
+  --primary:   #0ea5e9;       /* sky-500 */
+  --primary-d: #0284c7;
+  --green:     #16a34a;
+  --green-l:   #dcfce7;
+  --amber:     #d97706;
+  --amber-l:   #fef3c7;
+  --red:       #dc2626;
+  --red-l:     #fee2e2;
+  --slate:     #475569;
+  --purple:    #7c3aed;
+  --purple-l:  #ede9fe;
+  --brown:     #92400e;
+  --brown-l:   #fef3c7;
+
+  --text:      #0f172a;
+  --text2:     #334155;
+  --text3:     #64748b;
+  --text4:     #94a3b8;
+
+  --code-bg:   #f8fafc;
+  --nav-w:     272px;
+  --font:      'Plus Jakarta Sans', sans-serif;
+  --mono:      'JetBrains Mono', monospace;
+  --radius:    12px;
+  --shadow:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 14px; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.65; display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+aside {
+  position: fixed; top: 0; left: 0; width: var(--nav-w); height: 100vh;
+  background: var(--bg2); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow-y: auto; z-index: 100;
+}
+aside::-webkit-scrollbar { width: 4px; }
+aside::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.nav-top {
+  padding: 24px 20px 18px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--bg2); z-index: 1;
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; }
+.nav-logo {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), #38bdf8);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font); font-weight: 800; font-size: 11px; color: #fff;
+  box-shadow: 0 2px 8px rgba(14,165,233,.3);
+}
+.nav-name { font-weight: 700; font-size: 14px; color: var(--text); }
+.nav-sub  { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.nav-pill {
+  margin-top: 12px; display: inline-flex; align-items: center; gap: 5px;
+  background: var(--green-l); color: var(--green); border-radius: 20px;
+  padding: 3px 10px; font-size: 10px; font-weight: 600;
+}
+.nav-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+.nav-section { padding: 14px 16px 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text4); }
+nav a {
+  display: flex; align-items: center; gap: 8px; margin: 1px 8px;
+  padding: 7px 10px; border-radius: 8px; color: var(--text3);
+  text-decoration: none; font-size: 12.5px; font-weight: 500; transition: all .12s;
+}
+nav a:hover { background: var(--bg3); color: var(--text); }
+nav a.active { background: #e0f2fe; color: var(--primary-d); }
+nav a .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.d-get    { background: var(--green); }
+.d-post   { background: var(--primary); }
+.d-put    { background: var(--amber); }
+.d-info   { background: var(--text4); }
+
+/* ── MAIN ── */
+main { margin-left: var(--nav-w); flex: 1; }
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(120deg, #f0f9ff 0%, #e8f4fd 60%, #f0fdf4 100%);
+  border-bottom: 1px solid var(--border); padding: 52px 64px 44px;
+  position: relative; overflow: hidden;
+}
+.hero::after {
+  content: ''; position: absolute; right: -60px; top: -60px;
+  width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(14,165,233,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #e0f2fe; color: var(--primary-d);
+  border: 1px solid #bae6fd; border-radius: 20px;
+  padding: 4px 12px; font-size: 11px; font-weight: 600;
+  font-family: var(--mono); margin-bottom: 18px;
+}
+.hero h1 {
+  font-size: 34px; font-weight: 800; line-height: 1.12; color: var(--text);
+  margin-bottom: 12px; max-width: 560px;
+}
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, var(--primary), var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { color: var(--text3); max-width: 600px; font-size: 14px; line-height: 1.7; }
+.hero-meta { display: flex; gap: 32px; margin-top: 28px; flex-wrap: wrap; }
+.meta-item { display: flex; flex-direction: column; gap: 2px; }
+.meta-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--text4); }
+.meta-val   { font-family: var(--mono); font-size: 12px; color: var(--text2); font-weight: 500; }
+.meta-val.ok { color: var(--green); }
+
+/* ── SECTIONS ── */
+.section { padding: 48px 64px; border-bottom: 1px solid var(--border); }
+.section:last-child { border-bottom: none; }
+.section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.section-bar { width: 4px; height: 22px; border-radius: 3px; background: linear-gradient(180deg, var(--primary), var(--green)); flex-shrink: 0; }
+.section-title { font-size: 20px; font-weight: 800; color: var(--text); }
+.section-sub { color: var(--text3); font-size: 13.5px; margin-bottom: 28px; max-width: 680px; margin-top: 4px; }
+
+/* ── BASE URL ── */
+.base-url {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--code-bg); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 13px 18px; margin-bottom: 20px;
+}
+.base-url-label {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  background: var(--primary); color: #fff; padding: 3px 8px; border-radius: 5px;
+  white-space: nowrap;
+}
+.base-url-val { font-family: var(--mono); font-size: 12.5px; color: var(--primary-d); }
+
+/* ── CALLOUT ── */
+.callout {
+  display: flex; gap: 12px; padding: 14px 16px; border-radius: 10px;
+  margin: 16px 0; font-size: 13px; line-height: 1.6;
+}
+.callout-info    { background: #f0f9ff; border: 1px solid #bae6fd; }
+.callout-warn    { background: var(--amber-l); border: 1px solid #fcd34d; }
+.callout-danger  { background: var(--red-l);   border: 1px solid #fca5a5; }
+.callout-success { background: var(--green-l); border: 1px solid #86efac; }
+.callout-icon    { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.callout-body    { color: var(--text2); }
+.callout-body strong { color: var(--text); }
+
+/* ── ENDPOINT CARD ── */
+.ep-card { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; background: var(--bg2); box-shadow: var(--shadow); overflow: hidden; }
+.ep-header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--bg3); }
+.ep-path { font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+.ep-path .base { color: var(--text4); }
+.ep-desc { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+.ep-body { padding: 22px 24px; }
+
+/* METHOD BADGE */
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 6px; font-family: var(--mono); font-size: 10px; font-weight: 600; text-transform: uppercase; }
+.badge-get  { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.badge-post { background: #e0f2fe; color: var(--primary-d); border: 1px solid #7dd3fc; }
+.badge-put  { background: var(--amber-l); color: var(--amber); border: 1px solid #fcd34d; }
+
+/* ── PARAM TABLE ── */
+.ptable { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 12.5px; }
+.ptable th { text-align: left; padding: 7px 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text4); border-bottom: 1px solid var(--border); background: var(--bg3); }
+.ptable td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.ptable tr:last-child td { border-bottom: none; }
+.pname { font-family: var(--mono); color: var(--primary-d); font-size: 12px; }
+.ptype { font-family: var(--mono); color: var(--purple); font-size: 11px; }
+.preq  { color: var(--red); font-size: 10px; font-weight: 700; }
+.popt  { color: var(--text4); font-size: 10px; }
+.pdesc { color: var(--text2); }
+
+/* ── CODE BLOCK ── */
+.sub-title { font-size: 12px; font-weight: 700; color: var(--text2); margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .07em; }
+.code-wrap { background: #f8fafc; border: 1px solid var(--border2); border-radius: 9px; overflow: hidden; position: relative; }
+.code-lang { position: absolute; top: 8px; right: 12px; font-family: var(--mono); font-size: 9px; color: var(--text4); font-weight: 500; text-transform: uppercase; }
+.code-wrap pre { padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 11.5px; line-height: 1.85; }
+.k   { color: #0550ae; }
+.s   { color: #116329; }
+.n   { color: #953800; }
+.p   { color: #0369a1; }
+.cm  { color: #6b7280; font-style: italic; }
+.bo  { color: #0550ae; }
+
+/* ── RESPONSES ── */
+.resp-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.resp-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--border); font-size: 12px; }
+.resp-code { font-family: var(--mono); font-weight: 700; font-size: 13px; min-width: 34px; }
+.rc200 { color: var(--green); }
+.rc202 { color: var(--primary-d); }
+.rc400 { color: var(--amber); }
+.rc401 { color: var(--amber); }
+.rc403 { color: var(--red); }
+.rc404 { color: var(--text3); }
+.rc409 { color: #d946ef; }
+.rc422 { color: #f97316; }
+.rc503 { color: var(--red); }
+.resp-name { font-weight: 700; color: var(--text); margin-bottom: 1px; }
+.resp-desc { color: var(--text3); font-size: 11.5px; }
+
+/* ── FLOW CONTAINER ── */
+.flow-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px 24px; margin: 20px 0;
+  box-shadow: var(--shadow); overflow-x: auto;
+}
+.flow-title {
+  font-size: 13px; font-weight: 700; color: var(--text2);
+  margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+}
+
+/* ── STATUS GRID ── */
+.status-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 14px; }
+.stat-badge { padding: 10px 14px; border-radius: 9px; border: 1px solid; }
+.stat-badge .sn { font-family: var(--mono); font-size: 10px; font-weight: 700; margin-bottom: 3px; }
+.stat-badge .sd { font-size: 11px; color: var(--text3); }
+.s-init   { border-color: #bae6fd; background: #f0f9ff; }   .s-init .sn   { color: var(--primary-d); }
+.s-wait   { border-color: #fcd34d; background: var(--amber-l); } .s-wait .sn  { color: var(--amber); }
+.s-valid  { border-color: #86efac; background: var(--green-l); } .s-valid .sn { color: var(--green); }
+.s-reject { border-color: #fca5a5; background: var(--red-l); }  .s-reject .sn{ color: var(--red); }
+.s-check  { border-color: #fdba74; background: #fff7ed; }   .s-check .sn  { color: #ea580c; }
+.s-cred   { border-color: #c4b5fd; background: var(--purple-l); }.s-cred .sn  { color: var(--purple); }
+.s-block  { border-color: #fca5a5; background: var(--red-l); }  .s-block .sn { color: var(--red); }
+.s-cancel { border-color: #cbd5e1; background: var(--bg3); }    .s-cancel .sn{ color: var(--text3); }
+
+/* ── WEBHOOK ── */
+.webhook-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 9px; padding: 14px 18px; margin: 8px 0; }
+.wh-event { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--green); margin-bottom: 3px; }
+.wh-desc  { font-size: 12px; color: var(--text3); }
+
+/* ── COMPARE TABLE ── */
+.comp-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
+.comp-table th { padding: 10px 14px; text-align: left; font-weight: 700; font-size: 11.5px; border-bottom: 2px solid var(--border); color: var(--text2); }
+.comp-table th:nth-child(2) { color: var(--amber); }
+.comp-table th:nth-child(3) { color: var(--primary-d); }
+.comp-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); color: var(--text3); }
+.comp-table td:first-child { font-weight: 600; color: var(--text2); }
+.comp-table tr:last-child td { border-bottom: none; }
+.good { color: var(--green); font-weight: 600; }
+.med  { color: var(--amber); font-weight: 600; }
+.chk  { color: var(--green); }
+
+/* ── ERROR TABLE ── */
+.err-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+.err-table th { text-align: left; padding: 8px 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text4); border-bottom: 1px solid var(--border); background: var(--bg3); }
+.err-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+.err-table tr:last-child td { border-bottom: none; }
+
+/* ── RESPONSE SCENARIOS ── */
+.scenarios-wrap { margin-top: 20px; }
+.scenarios-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text4); margin-bottom: 10px; }
+.scenario-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0; }
+.stab {
+  padding: 5px 12px; border-radius: 6px 6px 0 0; font-size: 11px; font-weight: 600;
+  font-family: var(--mono); cursor: pointer; border: 1px solid var(--border); border-bottom: none;
+  background: var(--bg3); color: var(--text3); transition: all .12s; white-space: nowrap;
+}
+.stab:hover { background: var(--bg4); color: var(--text2); }
+.stab.active { background: var(--bg2); color: var(--text); border-color: var(--border2); }
+.stab.s-ok   { color: var(--green); }
+.stab.s-err  { color: var(--red); }
+.stab.s-warn { color: var(--amber); }
+.stab.s-info { color: var(--primary-d); }
+.stab.active.s-ok   { border-bottom-color: var(--bg2); background: #f0fdf4; }
+.stab.active.s-err  { border-bottom-color: var(--bg2); background: var(--red-l); }
+.stab.active.s-warn { border-bottom-color: var(--bg2); background: var(--amber-l); }
+.stab.active.s-info { border-bottom-color: var(--bg2); background: #f0f9ff; }
+.scenario-panel { display: none; border: 1px solid var(--border2); border-radius: 0 8px 8px 8px; overflow: hidden; }
+.scenario-panel.active { display: block; }
+.scenario-header {
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+  border-bottom: 1px solid var(--border); font-size: 12px;
+}
+.scenario-header.ok   { background: #f0fdf4; }
+.scenario-header.err  { background: var(--red-l); }
+.scenario-header.warn { background: var(--amber-l); }
+.scenario-header.info { background: #f0f9ff; }
+.sc-http { font-family: var(--mono); font-weight: 700; font-size: 13px; }
+.sc-http.ok   { color: var(--green); }
+.sc-http.err  { color: var(--red); }
+.sc-http.warn { color: var(--amber); }
+.sc-http.info { color: var(--primary-d); }
+.sc-title { font-weight: 700; color: var(--text); }
+.sc-desc  { font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+.scenario-panel .code-wrap { border-radius: 0; border: none; border-top: 1px solid var(--border); }
+.scenario-panel .code-wrap pre { font-size: 11px; }
+
+@media(max-width:860px){
+  aside { display: none; }
+  main { margin-left: 0; }
+  .hero, .section { padding: 32px 24px; }
+  .status-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ SIDEBAR ══════════════════════════════ -->
+<aside>
+  <div class="nav-top">
+    <div class="nav-brand">
+      <div class="nav-logo">CHC</div>
+      <div>
+        <div class="nav-name">CHC Platform</div>
+        <div class="nav-sub">API Documentation — Wallet</div>
+      </div>
+    </div>
+    <div class="nav-pill">v1.0 — Stable</div>
+  </div>
+
+  <div class="nav-section">Introduction</div>
+  <nav>
+    <a href="#overview">  <span class="dot d-info"></span> Vue d'ensemble</a>
+    <a href="#auth">      <span class="dot d-info"></span> Authentification</a>
+    <a href="#flow">      <span class="dot d-info"></span> Flux de paiement</a>
+    <a href="#statuses">  <span class="dot d-info"></span> Statuts</a>
+  </nav>
+
+  <div class="nav-section">Endpoints Wallet</div>
+  <nav>
+    <a href="#ep-request"> <span class="dot d-post"></span> Demande de paiement</a>
+    <a href="#ep-status">  <span class="dot d-get"></span>  Statut transaction</a>
+    <a href="#ep-confirm"> <span class="dot d-post"></span> Confirmer paiement</a>
+    <a href="#ep-cancel">  <span class="dot d-put"></span>  Annuler transaction</a>
+  </nav>
+
+  <div class="nav-section">Intégration</div>
+  <nav>
+    <a href="#webhooks">  <span class="dot d-info"></span> Webhooks</a>
+    <a href="#aml">       <span class="dot d-info"></span> AML / KYC</a>
+    <a href="#errors">    <span class="dot d-info"></span> Codes d'erreur</a>
+  </nav>
+</aside>
+
+<!-- ══════════════════════════════ MAIN ══════════════════════════════ -->
+<main>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-chip">📱 Wallet Partenaire — Wallet Partenaire</div>
+  <h1>API Paiement<br><em>Wallet Wallet Partenaire</em></h1>
+  <p>Documentation complète de l'API CHC dédiée au paiement via wallet partenaire. Intégration sécurisée avec RIA Money Transfer pour la réception et le crédit de transferts internationaux sur le wallet Wallet Partenaire.</p>
+  <div class="hero-meta">
+    <div class="meta-item">
+      <span class="meta-label">Base URL</span>
+      <span class="meta-val">https://api.chc-platform.mr/v1</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Partenaire</span>
+      <span class="meta-val">Wallet Partenaire Wallet</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Format</span>
+      <span class="meta-val">JSON / REST / HTTPS</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">RIA Money Transfer</span>
+      <span class="meta-val ok">● Connecté</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ OVERVIEW ══ -->
+<div class="section" id="overview">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Vue d'ensemble</div></div>
+  <p class="section-sub">La plateforme CHC expose une API REST sécurisée permettant au wallet partenaire Wallet Partenaire de recevoir des paiements de transferts internationaux RIA Money Transfer. Chaque crédit wallet est conditionné à une double validation : RIA (payabilité) puis CHC (contrôle AML).</p>
+
+  <div class="base-url">
+    <span class="base-url-label">BASE URL</span>
+    <span class="base-url-val">https://api.chc-platform.mr/v1/wallet</span>
+  </div>
+
+  <div class="callout callout-danger">
+    <span class="callout-icon">🔒</span>
+    <div class="callout-body"><strong>Règle absolue :</strong> Aucun crédit sur le wallet client ne peut être effectué sans validation préalable et confirmée de RIA Money Transfer. Toute tentative de crédit sans <code style="font-family:var(--mono);font-size:11px;">credit_token</code> valide sera rejetée et journalisée.</div>
+  </div>
+
+  <!-- Architecture diagram -->
+  <div class="flow-box">
+    <div class="flow-title">🗂 Architecture — Flux Wallet Wallet Partenaire</div>
+    <svg width="700" height="140" viewBox="0 0 700 140" style="display:block;margin:0 auto;max-width:100%;">
+      <defs>
+        <marker id="arr-e" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/></marker>
+        <marker id="arr-s" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto-start-reverse"><path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/></marker>
+        <marker id="arr-e-b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0284c7"/></marker>
+        <marker id="arr-s-b" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto-start-reverse"><path d="M0,0 L0,6 L8,3 z" fill="#0284c7"/></marker>
+        <marker id="arr-e-g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#16a34a"/></marker>
+        <marker id="arr-s-g" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto-start-reverse"><path d="M0,0 L0,6 L8,3 z" fill="#16a34a"/></marker>
+        <marker id="arr-e-a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#d97706"/></marker>
+        <marker id="arr-s-a" markerWidth="8" markerHeight="8" refX="2" refY="3" orient="auto-start-reverse"><path d="M0,0 L0,6 L8,3 z" fill="#d97706"/></marker>
+      </defs>
+      <!-- RIA -->
+      <rect x="8" y="44" width="120" height="52" rx="9" fill="#fefce8" stroke="#d97706" stroke-width="1.5"/>
+      <text x="68" y="67" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="11" fill="#92400e">RIA Money</text>
+      <text x="68" y="83" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#64748b">Transfer</text>
+      <!-- RIA ↔ CHC -->
+      <line x1="128" y1="70" x2="198" y2="70" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5,3" marker-start="url(#arr-s-b)" marker-end="url(#arr-e-b)"/>
+      <text x="163" y="63" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#0284c7">API RIA</text>
+      <!-- CHC -->
+      <rect x="198" y="30" width="160" height="80" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+      <text x="278" y="62" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="13" fill="#0284c7">CHC Platform</text>
+      <text x="278" y="79" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#475569">AML · Validation · Audit</text>
+      <text x="278" y="96" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#94a3b8">api.chc-platform.mr/v1</text>
+      <!-- CHC ↔ Wallet Partenaire -->
+      <line x1="358" y1="70" x2="428" y2="70" stroke="#16a34a" stroke-width="1.5" marker-start="url(#arr-s-g)" marker-end="url(#arr-e-g)"/>
+      <text x="393" y="63" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#16a34a">API Wallet</text>
+      <!-- Wallet Partenaire -->
+      <rect x="428" y="30" width="130" height="80" rx="9" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="493" y="60" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="12" fill="#16a34a">Wallet Partenaire</text>
+      <text x="493" y="76" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="11" fill="#16a34a">Wallet</text>
+      <text x="493" y="96" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#64748b">Partenaire agréé BCM</text>
+      <!-- Wallet Partenaire ↔ Client -->
+      <line x1="558" y1="70" x2="614" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-start="url(#arr-s)" marker-end="url(#arr-e)"/>
+      <text x="586" y="63" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#94a3b8">App</text>
+      <!-- Client -->
+      <rect x="614" y="44" width="80" height="52" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="654" y="67" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="11" fill="#334155">Client</text>
+      <text x="654" y="83" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#94a3b8">Bénéficiaire</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ══ AUTH ══ -->
+<div class="section" id="auth">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Authentification</div></div>
+  <p class="section-sub">Toutes les requêtes nécessitent un token JWT Bearer. Le wallet Wallet Partenaire dispose en plus d'une clé partenaire dédiée à inclure dans chaque requête.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:18px 20px;">
+      <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:10px;">🔐 JWT Bearer Token</div>
+      <div class="code-wrap"><pre><span class="p">Authorization</span>: <span class="s">Bearer &lt;jwt_token&gt;</span>
+<span class="p">Content-Type</span>: <span class="s">application/json</span></pre></div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:18px 20px;">
+      <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:10px;">🔑 Headers Partenaire (Wallet Partenaire)</div>
+      <div class="code-wrap"><pre><span class="p">X-Partner-Key</span>: <span class="s">&lt;clé_api_wallet-partenaire&gt;</span>
+<span class="p">X-Partner-ID: WP-IDENTIFIER</span>
+<span class="p">X-Idempotency-Key</span>: <span class="s">&lt;uuid_v4&gt;</span></pre></div>
+    </div>
+  </div>
+
+  <div class="callout callout-warn" style="margin-top:16px;">
+    <span class="callout-icon">⏱</span>
+    <div class="callout-body">Le token JWT a une durée de validité de <strong>60 minutes</strong>. Rafraîchissement via <code style="font-family:var(--mono);font-size:11px;">POST /auth/refresh</code>. Le header <code style="font-family:var(--mono);font-size:11px;">X-Idempotency-Key</code> (UUID v4 unique par tentative) est obligatoire pour prévenir les doublons de transactions.</div>
+  </div>
+</div>
+
+<!-- ══ FLOW ══ -->
+<div class="section" id="flow">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Flux de paiement wallet</div></div>
+  <p class="section-sub">Le flux suit les 10 étapes définies dans le processus officiel CHC. Chaque étape est obligatoire et séquentielle.</p>
+
+  <!-- BIG FLOWCHART faithful to the image -->
+  <div class="flow-box" style="padding:28px 16px;">
+    <div class="flow-title">📊 Processus de Paiement via wallet partenaire (Wallet Partenaire)</div>
+    <svg width="920" height="490" viewBox="0 0 920 490" style="display:block;margin:0 auto;min-width:720px;max-width:100%;">
+      <defs>
+        <marker id="fa"    markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#64748b"/></marker>
+        <marker id="fa-r"  markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#dc2626"/></marker>
+        <marker id="fa-g"  markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#16a34a"/></marker>
+        <marker id="fa-da" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#94a3b8"/></marker>
+      </defs>
+
+      <!-- ═══ TOP ROW ═══ -->
+      <!-- DÉBUT (oval) -->
+      <ellipse cx="48" cy="90" rx="42" ry="24" fill="#16a34a" stroke="#15803d" stroke-width="1.5"/>
+      <text x="48" y="95" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="12" fill="white">DÉBUT</text>
+
+      <line x1="90" y1="90" x2="106" y2="90" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+
+      <!-- ① Client saisit -->
+      <text x="177" y="54" text-anchor="middle" font-size="14">📱</text>
+      <rect x="106" y="64" width="142" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="177" y="83" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9" fill="#334155" font-weight="600">Le client saisit la</text>
+      <text x="177" y="96" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9" fill="#334155">référence de transaction</text>
+      <text x="177" y="109" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9" fill="#334155">dans l'application wallet</text>
+      <!-- step badge -->
+      <circle cx="118" cy="76" r="9" fill="#0284c7" opacity=".15"/>
+      <text x="118" y="80" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="#0284c7">1</text>
+
+      <line x1="248" y1="91" x2="264" y2="91" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+
+      <!-- ② Wallet → API CHC -->
+      <text x="335" y="54" text-anchor="middle" font-size="14">🔌</text>
+      <rect x="264" y="64" width="142" height="54" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="335" y="82" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9" fill="#334155" font-weight="600">Le wallet envoie</text>
+      <text x="335" y="95" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9" fill="#334155">une requête à</text>
+      <text x="335" y="108" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" fill="#0284c7">POST /wallet/request</text>
+      <circle cx="276" cy="76" r="9" fill="#0284c7" opacity=".15"/>
+      <text x="276" y="80" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="#0284c7">2</text>
+
+      <line x1="406" y1="91" x2="560" y2="91" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+
+      <!-- ⑤ AML Controls (brown box, top right) -->
+      <text x="648" y="52" text-anchor="middle" font-size="14">📋</text>
+      <rect x="560" y="62" width="176" height="82" rx="8" fill="#92400e" stroke="#78350f" stroke-width="2"/>
+      <text x="648" y="87" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10.5" fill="white">APPLICATION DES</text>
+      <text x="648" y="103" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10.5" fill="white">CONTRÔLES AML</text>
+      <text x="648" y="119" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10.5" fill="white">CHC</text>
+      <circle cx="572" cy="74" r="9" fill="#fff" opacity=".15"/>
+      <text x="572" y="78" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="white">5</text>
+
+      <!-- AML → SI NÉCESSAIRE (down) -->
+      <line x1="648" y1="144" x2="648" y2="212" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+
+      <!-- ═══ MIDDLE ROW ═══ -->
+      <!-- DB Cylinder -->
+      <rect x="22" y="255" width="52" height="30" fill="#bfdbfe" stroke="none"/>
+      <line x1="22" y1="255" x2="22" y2="285" stroke="#3b82f6" stroke-width="1.5"/>
+      <line x1="74" y1="255" x2="74" y2="285" stroke="#3b82f6" stroke-width="1.5"/>
+      <ellipse cx="48" cy="255" rx="26" ry="8" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5"/>
+      <ellipse cx="48" cy="285" rx="26" ry="8" fill="#93c5fd" stroke="#3b82f6" stroke-width="1.5"/>
+
+      <line x1="74" y1="270" x2="106" y2="270" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+
+      <!-- ③ CHC interroge l'API RIA -->
+      <rect x="106" y="247" width="142" height="46" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="177" y="268" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="600" font-size="9" fill="#1e3a8a">CHC interroge</text>
+      <text x="177" y="282" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9" fill="#1e3a8a">l'API RIA</text>
+      <circle cx="118" cy="259" r="9" fill="#3b82f6" opacity=".18"/>
+      <text x="118" y="263" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="#1e40af">3</text>
+
+      <line x1="248" y1="270" x2="286" y2="270" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+
+      <!-- ④ Diamond: Vérification statut — center=(374,278) -->
+      <polygon points="374,218 466,278 374,338 282,278" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+      <text x="374" y="255" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="8.5" fill="#78350f">Vérification du statut</text>
+      <text x="374" y="268" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8" fill="#78350f">de la transaction :</text>
+      <text x="374" y="281" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-style="italic" font-size="8" fill="#78350f">"Payable / Ready</text>
+      <text x="374" y="294" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-style="italic" font-size="8" fill="#78350f">for payout" ?</text>
+      <circle cx="296" cy="232" r="9" fill="#fff" opacity=".3"/>
+      <text x="296" y="236" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="#78350f">4</text>
+
+      <!-- OUI → right, up → AML box left -->
+      <path d="M466,278 L548,278 L548,103 L560,103" stroke="#16a34a" stroke-width="1.5" fill="none" marker-end="url(#fa-g)"/>
+      <text x="484" y="271" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10" fill="#16a34a">OUI</text>
+
+      <!-- NON → down to TRANSACTION BLOQUÉE -->
+      <line x1="374" y1="338" x2="374" y2="378" stroke="#dc2626" stroke-width="1.5" marker-end="url(#fa-r)"/>
+      <text x="386" y="366" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10" fill="#dc2626">NON</text>
+
+      <!-- TRANSACTION BLOQUÉE -->
+      <rect x="299" y="378" width="150" height="52" rx="8" fill="#dc2626" stroke="#b91c1c" stroke-width="1.5"/>
+      <text x="374" y="400" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="10.5" fill="white">TRANSACTION</text>
+      <text x="374" y="416" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="10.5" fill="white">BLOQUÉE</text>
+
+      <!-- ⑥ SI NÉCESSAIRE Diamond — center=(648,276) -->
+      <polygon points="648,212 740,276 648,340 556,276" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+      <text x="648" y="259" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="8.5" fill="#78350f">SI NÉCESSAIRE</text>
+      <text x="648" y="272" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8" fill="#78350f">→ Mise en attente</text>
+      <text x="648" y="285" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8" fill="#78350f">pour validation</text>
+      <circle cx="558" cy="240" r="9" fill="#fff" opacity=".25"/>
+      <text x="558" y="244" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="#78350f">6</text>
+
+      <!-- OUI → Validation Manuelle -->
+      <line x1="740" y1="276" x2="756" y2="276" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+      <text x="745" y="268" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10" fill="#16a34a">OUI</text>
+
+      <!-- ⑦ Validation Manuelle -->
+      <text x="820" y="228" text-anchor="middle" font-size="15">📝</text>
+      <rect x="756" y="244" width="140" height="62" rx="8" fill="#fbbf24" stroke="#d97706" stroke-width="1.5"/>
+      <text x="826" y="270" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10.5" fill="#78350f">Validation</text>
+      <text x="826" y="285" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10.5" fill="#78350f">Manuelle</text>
+      <circle cx="768" cy="256" r="9" fill="#fff" opacity=".3"/>
+      <text x="768" y="260" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="#78350f">7</text>
+      <!-- Loop back dashed from Validation → AML top -->
+      <path d="M826,244 L826,103 L736,103" stroke="#94a3b8" stroke-width="1.2" fill="none" stroke-dasharray="5,3" marker-end="url(#fa-da)"/>
+
+      <!-- NON → down to bottom row -->
+      <path d="M648,340 L648,380 L460,380 L460,388" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#fa)"/>
+      <text x="660" y="365" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="10" fill="#64748b">NON</text>
+
+      <!-- ═══ BOTTOM ROW ═══ -->
+      <!-- ⑧ PAIEMENT EFFECTUÉ UNIQUEMENT APRÈS VALIDATION -->
+      <text x="460" y="378" text-anchor="middle" font-size="14">💵</text>
+      <rect x="390" y="388" width="140" height="62" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="460" y="409" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="8.5" fill="#334155">PAIEMENT EFFECTUÉ</text>
+      <text x="460" y="421" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" fill="#475569">UNIQUEMENT</text>
+      <text x="460" y="434" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" fill="#475569">APRÈS VALIDATION</text>
+      <circle cx="403" cy="400" r="9" fill="#475569" opacity=".18"/>
+      <text x="403" y="404" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="#334155">8</text>
+
+      <line x1="530" y1="419" x2="544" y2="419" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+
+      <!-- ⑨ Le wallet crédite le compte du client -->
+      <text x="614" y="378" text-anchor="middle" font-size="14">💰</text>
+      <rect x="544" y="388" width="140" height="62" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="614" y="408" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="8.5" fill="#334155">Le wallet crédite</text>
+      <text x="614" y="421" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" fill="#475569">le compte</text>
+      <text x="614" y="434" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="8.5" fill="#475569">du client</text>
+      <circle cx="557" cy="400" r="9" fill="#475569" opacity=".18"/>
+      <text x="557" y="404" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="#334155">9</text>
+
+      <line x1="684" y1="419" x2="698" y2="419" stroke="#64748b" stroke-width="1.5" marker-end="url(#fa)"/>
+
+      <!-- ⑩ MISE À JOUR DU STATUT -->
+      <text x="768" y="378" text-anchor="middle" font-size="14">📊</text>
+      <rect x="698" y="388" width="148" height="62" rx="8" fill="#475569" stroke="#334155" stroke-width="1.5"/>
+      <text x="772" y="408" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9" fill="white">MISE À JOUR DU</text>
+      <text x="772" y="421" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9" fill="white">STATUT DE LA</text>
+      <text x="772" y="434" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="9" fill="white">TRANSACTION</text>
+      <circle cx="711" cy="400" r="9" fill="#fff" opacity=".18"/>
+      <text x="711" y="404" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9" fill="white">10</text>
+
+      <line x1="846" y1="419" x2="858" y2="419" stroke="#16a34a" stroke-width="1.5" marker-end="url(#fa-g)"/>
+
+      <!-- FIN (oval) -->
+      <ellipse cx="896" cy="419" rx="42" ry="24" fill="#16a34a" stroke="#15803d" stroke-width="1.5"/>
+      <text x="896" y="424" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="12" fill="white">FIN</text>
+    </svg>
+  </div>
+
+  <!-- Step-by-step summary -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;">
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:14px 16px;">
+      <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em;">Étapes 1 – 5</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div><span style="font-family:var(--mono);font-weight:700;color:var(--primary-d);">①</span> &nbsp;Client saisit la référence dans l'app wallet</div>
+        <div><span style="font-family:var(--mono);font-weight:700;color:var(--primary-d);">②</span> &nbsp;Wallet envoie la requête à l'API CHC</div>
+        <div><span style="font-family:var(--mono);font-weight:700;color:var(--primary-d);">③</span> &nbsp;CHC interroge l'API RIA Money Transfer</div>
+        <div><span style="font-family:var(--mono);font-weight:700;color:#d97706;">④</span> &nbsp;Vérification statut : Payable / Ready for payout ?</div>
+        <div><span style="font-family:var(--mono);font-weight:700;color:var(--brown);">⑤</span> &nbsp;Application des contrôles AML CHC</div>
+      </div>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:14px 16px;">
+      <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em;">Étapes 6 – 10</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;">
+        <div><span style="font-family:var(--mono);font-weight:700;color:#d97706;">⑥</span> &nbsp;Si nécessaire → mise en attente pour validation</div>
+        <div><span style="font-family:var(--mono);font-weight:700;color:#d97706;">⑦</span> &nbsp;Validation manuelle (superviseur CHC)</div>
+        <div><span style="font-family:var(--mono);font-weight:700;color:var(--slate);">⑧</span> &nbsp;Paiement effectué uniquement après validation</div>
+        <div><span style="font-family:var(--mono);font-weight:700;color:var(--slate);">⑨</span> &nbsp;Le wallet crédite le compte du client</div>
+        <div><span style="font-family:var(--mono);font-weight:700;color:var(--green);">⑩</span> &nbsp;Mise à jour du statut de la transaction</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STATUSES ══ -->
+<div class="section" id="statuses">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Statuts des transactions</div></div>
+  <p class="section-sub">Cycle de vie d'une transaction wallet. Les transitions sont strictement contrôlées par le moteur d'état CHC — aucune transition non autorisée n'est possible.</p>
+  <div class="status-grid">
+    <div class="stat-badge s-init">  <div class="sn">INITIÉE</div>                    <div class="sd">Demande reçue, traitement démarré</div></div>
+    <div class="stat-badge s-wait">  <div class="sn">EN_ATTENTE_VALIDATION_RIA</div>  <div class="sd">En attente de validation par les équipes RIA</div></div>
+    <div class="stat-badge s-valid"> <div class="sn">VALIDÉE_PAR_RIA</div>            <div class="sd">Approuvée par RIA, crédit autorisé</div></div>
+    <div class="stat-badge s-check"> <div class="sn">EN_COURS_DE_VÉRIFICATION</div>  <div class="sd">Alerte AML — validation superviseur CHC</div></div>
+    <div class="stat-badge s-cred">  <div class="sn">CRÉDITÉE_WALLET</div>           <div class="sd">Compte Wallet Partenaire crédité avec succès</div></div>
+    <div class="stat-badge s-reject"><div class="sn">REJETÉE_PAR_RIA</div>           <div class="sd">Refusée par les équipes de conformité RIA</div></div>
+    <div class="stat-badge s-block"> <div class="sn">BLOQUÉE_AML</div>               <div class="sd">Bloquée automatiquement par le moteur AML</div></div>
+    <div class="stat-badge s-cancel"><div class="sn">ANNULÉE</div>                   <div class="sd">Annulée avant exécution</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════ ENDPOINTS ══════════════════ -->
+
+<!-- ① POST /wallet/request -->
+<div class="section" id="ep-request">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Demande de paiement wallet</div></div>
+  <p class="section-sub">Étapes <strong>① ②</strong> — Le wallet Wallet Partenaire soumet une demande de paiement en transmettant la référence RIA et les données KYC complètes du bénéficiaire.</p>
+
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="badge badge-post">POST</span>
+      <div>
+        <div class="ep-path"><span class="base">/v1</span>/wallet/request</div>
+        <div class="ep-desc">Soumettre une demande de paiement wallet depuis Wallet Partenaire avec données KYC</div>
+      </div>
+    </div>
+    <div class="ep-body">
+
+      <div class="callout callout-info">
+        <span class="callout-icon">ℹ</span>
+        <div class="callout-body">Endpoint réservé aux wallets partenaires agréés (rôle <strong>WALLET_PARTNER</strong>). Le header <strong>X-Partner-Key</strong> (clé API Wallet Partenaire) est obligatoire. Le header <strong>X-Idempotency-Key</strong> (UUID v4) est obligatoire pour garantir l'unicité de la demande.</div>
+      </div>
+
+      <div class="sub-title">Headers spécifiques</div>
+      <table class="ptable">
+        <thead><tr><th>Header</th><th>Type</th><th>Requis</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="pname">X-Partner-Key</td><td class="ptype">string</td><td class="preq">● Requis</td><td class="pdesc">Clé API unique attribuée à Wallet Partenaire par CHC</td></tr>
+          <tr><td class="pname">X-Partner-ID: WP-IDENTIFIER</code></td></tr>
+          <tr><td class="pname">X-Idempotency-Key</td><td class="ptype">string (UUID v4)</td><td class="preq">● Requis</td><td class="pdesc">Clé d'idempotence — même clé = même résultat, pas de doublon</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">Corps de la requête</div>
+      <div class="code-wrap">
+        <span class="code-lang">JSON</span>
+        <pre><span class="k">{</span>
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"wallet_account_id"</span>: <span class="s">"WP-ACC-00934521"</span>,
+  <span class="p">"beneficiary_kyc"</span>: <span class="k">{</span>
+    <span class="p">"first_name"</span>: <span class="s">"Mohamed Ahmed"</span>,
+    <span class="p">"last_name"</span>: <span class="s">"Ould Salem"</span>,
+    <span class="p">"date_of_birth"</span>: <span class="s">"1985-03-22"</span>,
+    <span class="p">"nationality"</span>: <span class="s">"MR"</span>,
+    <span class="p">"phone_number"</span>: <span class="s">"+22222345678"</span>,
+    <span class="p">"document"</span>: <span class="k">{</span>
+      <span class="p">"type"</span>: <span class="s">"NNI"</span>,           <span class="cm">// NNI | PASSPORT | RESIDENCE_PERMIT</span>
+      <span class="p">"number"</span>: <span class="s">"MR123456789"</span>,
+      <span class="p">"issue_date"</span>: <span class="s">"2020-01-15"</span>,
+      <span class="p">"expiry_date"</span>: <span class="s">"2030-01-14"</span>,
+      <span class="p">"issuing_country"</span>: <span class="s">"MR"</span>,
+      <span class="p">"photo_doc_url"</span>: <span class="s">"https://wallet-partenaire.mr/kyc/docs/abc123.jpg"</span>,
+      <span class="p">"photo_selfie_url"</span>: <span class="s">"https://wallet-partenaire.mr/kyc/selfies/abc123.jpg"</span>
+    <span class="k">}</span>
+  <span class="k">}</span>,
+  <span class="p">"callback_url"</span>: <span class="s">"https://api.wallet-partenaire.mr/webhooks/chc"</span>
+<span class="k">}</span></pre>
+      </div>
+
+      <div class="sub-title">Champs du corps</div>
+      <table class="ptable">
+        <thead><tr><th>Champ</th><th>Type</th><th>Requis</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="pname">ria_reference</td><td class="ptype">string</td><td class="preq">● Requis</td><td class="pdesc">Référence unique de la transaction RIA fournie par le client</td></tr>
+          <tr><td class="pname">wallet_account_id</td><td class="ptype">string</td><td class="preq">● Requis</td><td class="pdesc">Identifiant du compte Wallet Partenaire du bénéficiaire</td></tr>
+          <tr><td class="pname">beneficiary_kyc</td><td class="ptype">object</td><td class="preq">● Requis</td><td class="pdesc">Données KYC complètes du bénéficiaire (voir détail)</td></tr>
+          <tr><td class="pname">beneficiary_kyc.document</td><td class="ptype">object</td><td class="preq">● Requis</td><td class="pdesc">Document d'identité avec photos du document et selfie</td></tr>
+          <tr><td class="pname">callback_url</td><td class="ptype">string (URL)</td><td class="preq">● Requis</td><td class="pdesc">URL Wallet Partenaire pour recevoir les webhooks CHC (HTTPS requis)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">Réponse (202 Accepted)</div>
+      <div class="code-wrap">
+        <span class="code-lang">JSON</span>
+        <pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"INITIÉE"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"amount"</span>: <span class="k">{</span>
+    <span class="p">"value"</span>: <span class="n">250000</span>,
+    <span class="p">"currency"</span>: <span class="s">"MRU"</span>,
+    <span class="p">"original_value"</span>: <span class="n">650</span>,
+    <span class="p">"original_currency"</span>: <span class="s">"EUR"</span>
+  <span class="k">}</span>,
+  <span class="p">"estimated_processing_time"</span>: <span class="s">"PT2M"</span>,   <span class="cm">// ISO 8601 duration</span>
+  <span class="p">"poll_url"</span>: <span class="s">"/v1/wallet/status/CHC-TXN-20240615-00456"</span>
+<span class="k">}</span></pre>
+      </div>
+
+      <div class="scenarios-wrap">
+        <div class="scenarios-label">Exemples de réponses par scénario</div>
+        <div class="scenario-tabs">
+          <div class="stab s-ok  active" onclick="switchTab(this,'req')">202 · Accepté</div>
+          <div class="stab s-err"        onclick="switchTab(this,'req')">400 · KYC manquant</div>
+          <div class="stab s-err"        onclick="switchTab(this,'req')">401 · Clé invalide</div>
+          <div class="stab s-err"        onclick="switchTab(this,'req')">403 · Réf. introuvable</div>
+          <div class="stab s-err"        onclick="switchTab(this,'req')">403 · Non payable</div>
+          <div class="stab s-warn"       onclick="switchTab(this,'req')">403 · Mauvais bénéficiaire</div>
+          <div class="stab s-info"       onclick="switchTab(this,'req')">409 · Doublon</div>
+        </div>
+
+        <!-- 202 -->
+        <div class="scenario-panel active">
+          <div class="scenario-header ok">
+            <span class="sc-http ok">202</span>
+            <div><div class="sc-title">Demande acceptée</div><div class="sc-desc">La référence RIA est valide, le traitement AML est en cours.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"INITIÉE"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"amount"</span>: <span class="k">{</span> <span class="p">"value"</span>: <span class="n">250000</span>, <span class="p">"currency"</span>: <span class="s">"MRU"</span>, <span class="p">"original_value"</span>: <span class="n">650</span>, <span class="p">"original_currency"</span>: <span class="s">"EUR"</span> <span class="k">}</span>,
+  <span class="p">"estimated_processing_time"</span>: <span class="s">"PT2M"</span>,
+  <span class="p">"poll_url"</span>: <span class="s">"/v1/wallet/status/CHC-TXN-20240615-00456"</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 400 KYC manquant -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">400</span>
+            <div><div class="sc-title">Données KYC incomplètes</div><div class="sc-desc">Un ou plusieurs champs obligatoires sont absents ou malformés.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"INVALID_KYC_DATA"</span>,
+    <span class="p">"message"</span>: <span class="s">"Données KYC incomplètes ou malformées."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"missing_fields"</span>: [<span class="s">"beneficiary_kyc.document.photo_selfie_url"</span>, <span class="s">"beneficiary_kyc.date_of_birth"</span>]
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_1a2b3c4d..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 401 Clé invalide -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">401</span>
+            <div><div class="sc-title">Clé partenaire invalide</div><div class="sc-desc">Le header X-Partner-Key est absent, révoqué ou ne correspond pas à X-Partner-ID.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"UNAUTHORIZED_PARTNER"</span>,
+    <span class="p">"message"</span>: <span class="s">"Clé partenaire invalide ou absente."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"partner_id"</span>: <span class="s">"WALLET_PARTNER"</span>,
+      <span class="p">"reason"</span>: <span class="s">"X-Partner-Key manquante ou révoquée"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_2b3c4d5e..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Référence introuvable -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">403</span>
+            <div><div class="sc-title">Référence RIA introuvable</div><div class="sc-desc">La ria_reference n'existe pas dans le système RIA. Par sécurité, le système retourne le même code que "non payable" pour ne pas confirmer l'existence de la référence.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"TRANSACTION_NOT_FOUND"</span>,
+    <span class="p">"message"</span>: <span class="s">"Transaction introuvable ou non accessible."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-XXXXX"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_3c4d5e6f..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Non payable -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">403</span>
+            <div><div class="sc-title">Transaction non payable</div><div class="sc-desc">La transaction existe chez RIA mais son statut ne permet pas le paiement (déjà payée, bloquée, expirée, en attente de vérification RIA).</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"TRANSACTION_NOT_PAYABLE"</span>,
+    <span class="p">"message"</span>: <span class="s">"La transaction n'est pas dans un état payable."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+      <span class="p">"ria_status"</span>: <span class="s">"ALREADY_PAID"</span>,  <span class="cm">// ALREADY_PAID | BLOCKED | EXPIRED | ON_HOLD</span>
+      <span class="p">"reason"</span>: <span class="s">"Cette transaction a déjà été payée."</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_4d5e6f7g..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Mauvais bénéficiaire -->
+        <div class="scenario-panel">
+          <div class="scenario-header warn">
+            <span class="sc-http warn">403</span>
+            <div><div class="sc-title">Transaction non destinée à ce client</div><div class="sc-desc">La référence existe et est payable, mais les données KYC du bénéficiaire ne correspondent pas aux informations enregistrées chez RIA. Par sécurité, le système retourne "transaction introuvable" pour ne pas confirmer à un tiers que la référence existe.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"TRANSACTION_NOT_FOUND"</span>,  <span class="cm">// intentionnellement identique au cas "introuvable"</span>
+    <span class="p">"message"</span>: <span class="s">"Transaction introuvable ou non accessible."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>
+      <span class="cm">// Aucune indication sur la raison réelle pour des raisons de sécurité</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_5e6f7g8h..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 409 Doublon -->
+        <div class="scenario-panel">
+          <div class="scenario-header info">
+            <span class="sc-http info">409</span>
+            <div><div class="sc-title">Doublon — Idempotency Key déjà utilisée</div><div class="sc-desc">Une requête avec ce X-Idempotency-Key a déjà été traitée. La transaction existante est retournée sans créer de doublon.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,  <span class="cm">// transaction originale</span>
+  <span class="p">"status"</span>: <span class="s">"INITIÉE"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"idempotency_key"</span>: <span class="s">"550e8400-e29b-41d4-a716-446655440000"</span>,
+  <span class="p">"duplicate"</span>: <span class="bo">true</span>,
+  <span class="p">"original_created_at"</span>: <span class="s">"2024-06-15T14:30:00Z"</span>
+<span class="k">}</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ② GET /wallet/status -->
+<div class="section" id="ep-status">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Statut de la transaction</div></div>
+  <p class="section-sub">Étapes <strong>③ ④ ⑤ ⑥</strong> — Interroger l'état d'avancement d'une transaction en cours. Retourne le <code style="font-family:var(--mono);font-size:11.5px;">credit_token</code> dès que la transaction est prête pour crédit.</p>
+
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="badge badge-get">GET</span>
+      <div>
+        <div class="ep-path"><span class="base">/v1</span>/wallet/status/{transaction_id}</div>
+        <div class="ep-desc">Consulter le statut courant d'une transaction wallet</div>
+      </div>
+    </div>
+    <div class="ep-body">
+
+      <div class="sub-title">Paramètre de chemin</div>
+      <table class="ptable">
+        <thead><tr><th>Paramètre</th><th>Type</th><th>Requis</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="pname">transaction_id</td><td class="ptype">string</td><td class="preq">● Requis</td><td class="pdesc">Identifiant CHC retourné par <code style="font-family:var(--mono);font-size:11px;">POST /wallet/request</code></td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">Réponse (200 OK) — Transaction prête pour crédit</div>
+      <div class="code-wrap">
+        <span class="code-lang">JSON</span>
+        <pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"VALIDÉE_PAR_RIA"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"aml_status"</span>: <span class="s">"CLEARED"</span>,         <span class="cm">// CLEARED | PENDING_REVIEW | BLOCKED</span>
+  <span class="p">"amount"</span>: <span class="k">{</span>
+    <span class="p">"value"</span>: <span class="n">250000</span>,
+    <span class="p">"currency"</span>: <span class="s">"MRU"</span>
+  <span class="k">}</span>,
+  <span class="p">"beneficiary_name"</span>: <span class="s">"Mohamed Ahmed Ould Salem"</span>,
+  <span class="p">"wallet_account_id"</span>: <span class="s">"WP-ACC-00934521"</span>,
+  <span class="p">"ready_for_credit"</span>: <span class="bo">true</span>,
+  <span class="p">"credit_token"</span>: <span class="s">"ctk_9f2a1b3c4d5e..."</span>,   <span class="cm">// présent UNIQUEMENT si ready_for_credit=true</span>
+  <span class="p">"credit_token_expires_at"</span>: <span class="s">"2024-06-15T15:36:45Z"</span>,
+  <span class="p">"updated_at"</span>: <span class="s">"2024-06-15T14:34:02Z"</span>
+<span class="k">}</span></pre>
+      </div>
+
+      <div class="callout callout-info">
+        <span class="callout-icon">🔄</span>
+        <div class="callout-body"><strong>Polling recommandé :</strong> interroger cet endpoint toutes les <strong>5 secondes</strong> jusqu'à obtenir <code style="font-family:var(--mono);font-size:11px;">ready_for_credit: true</code> et le <code style="font-family:var(--mono);font-size:11px;">credit_token</code>. Alternativement, écouter le webhook <code style="font-family:var(--mono);font-size:11px;">transaction.ready_for_credit</code> pour éviter le polling.</div>
+      </div>
+
+      <div class="callout callout-warn">
+        <span class="callout-icon">⚠</span>
+        <div class="callout-body">Si <code style="font-family:var(--mono);font-size:11px;">aml_status</code> retourne <strong>PENDING_REVIEW</strong>, la transaction est en attente de validation superviseur CHC. Le <code style="font-family:var(--mono);font-size:11px;">credit_token</code> ne sera émis qu'après validation manuelle.</div>
+      </div>
+
+      <div class="scenarios-wrap">
+        <div class="scenarios-label">Exemples de réponses par scénario</div>
+        <div class="scenario-tabs">
+          <div class="stab s-ok active" onclick="switchTab(this,'sta')">200 · Prête pour crédit</div>
+          <div class="stab s-warn"      onclick="switchTab(this,'sta')">200 · En attente AML</div>
+          <div class="stab s-err"       onclick="switchTab(this,'sta')">200 · Bloquée AML</div>
+          <div class="stab s-err"       onclick="switchTab(this,'sta')">200 · Rejetée par RIA</div>
+          <div class="stab s-err"       onclick="switchTab(this,'sta')">403 · Accès refusé</div>
+          <div class="stab s-err"       onclick="switchTab(this,'sta')">404 · Introuvable</div>
+        </div>
+
+        <!-- 200 Prête pour crédit -->
+        <div class="scenario-panel active">
+          <div class="scenario-header ok">
+            <span class="sc-http ok">200</span>
+            <div><div class="sc-title">Transaction prête pour crédit</div><div class="sc-desc">RIA a validé + AML passé. Le credit_token est disponible. Wallet Partenaire peut appeler POST /wallet/confirm.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"VALIDÉE_PAR_RIA"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"aml_status"</span>: <span class="s">"CLEARED"</span>,
+  <span class="p">"amount"</span>: <span class="k">{</span> <span class="p">"value"</span>: <span class="n">250000</span>, <span class="p">"currency"</span>: <span class="s">"MRU"</span> <span class="k">}</span>,
+  <span class="p">"beneficiary_name"</span>: <span class="s">"Mohamed Ahmed Ould Salem"</span>,
+  <span class="p">"wallet_account_id"</span>: <span class="s">"WP-ACC-00934521"</span>,
+  <span class="p">"ready_for_credit"</span>: <span class="bo">true</span>,
+  <span class="p">"credit_token"</span>: <span class="s">"ctk_9f2a1b3c4d5e..."</span>,
+  <span class="p">"credit_token_expires_at"</span>: <span class="s">"2024-06-15T14:49:10Z"</span>,
+  <span class="p">"updated_at"</span>: <span class="s">"2024-06-15T14:34:02Z"</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 200 En attente AML -->
+        <div class="scenario-panel">
+          <div class="scenario-header warn">
+            <span class="sc-http warn">200</span>
+            <div><div class="sc-title">En attente de validation AML</div><div class="sc-desc">Une alerte AML a été déclenchée. La transaction est suspendue en attente de la validation manuelle d'un superviseur CHC. Aucun credit_token n'est émis.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"EN_COURS_DE_VÉRIFICATION"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"aml_status"</span>: <span class="s">"PENDING_REVIEW"</span>,
+  <span class="p">"aml_alert_reason"</span>: <span class="s">"HIGH_AMOUNT"</span>,  <span class="cm">// HIGH_AMOUNT | HIGH_FREQUENCY | RISKY_COUNTRY</span>
+  <span class="p">"amount"</span>: <span class="k">{</span> <span class="p">"value"</span>: <span class="n">750000</span>, <span class="p">"currency"</span>: <span class="s">"MRU"</span> <span class="k">}</span>,
+  <span class="p">"ready_for_credit"</span>: <span class="bo">false</span>,
+  <span class="p">"credit_token"</span>: <span class="bo">null</span>,  <span class="cm">// absent tant que non validée</span>
+  <span class="p">"estimated_review_time"</span>: <span class="s">"PT30M"</span>,
+  <span class="p">"updated_at"</span>: <span class="s">"2024-06-15T14:34:02Z"</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 200 Bloquée AML -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">200</span>
+            <div><div class="sc-title">Transaction bloquée par AML</div><div class="sc-desc">Le moteur AML a bloqué définitivement la transaction. Aucun crédit ne sera possible. Le webhook transaction.aml_blocked a été envoyé.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"BLOQUÉE_AML"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"aml_status"</span>: <span class="s">"BLOCKED"</span>,
+  <span class="p">"aml_block_reason"</span>: <span class="s">"SANCTION_LIST_MATCH"</span>,
+  <span class="p">"ready_for_credit"</span>: <span class="bo">false</span>,
+  <span class="p">"credit_token"</span>: <span class="bo">null</span>,
+  <span class="p">"updated_at"</span>: <span class="s">"2024-06-15T14:35:00Z"</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 200 Rejetée par RIA -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">200</span>
+            <div><div class="sc-title">Transaction rejetée par RIA</div><div class="sc-desc">Les équipes de conformité RIA ont rejeté la transaction après vérification approfondie. La transaction est définitivement close.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"REJETÉE_PAR_RIA"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"aml_status"</span>: <span class="s">"CLEARED"</span>,
+  <span class="p">"ria_rejection_reason"</span>: <span class="s">"COMPLIANCE_REVIEW_FAILED"</span>,
+  <span class="p">"ready_for_credit"</span>: <span class="bo">false</span>,
+  <span class="p">"credit_token"</span>: <span class="bo">null</span>,
+  <span class="p">"updated_at"</span>: <span class="s">"2024-06-15T14:50:00Z"</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Accès refusé -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">403</span>
+            <div><div class="sc-title">Transaction appartenant à un autre partenaire</div><div class="sc-desc">La transaction existe mais a été créée par un autre wallet partenaire. Par sécurité, le système retourne "introuvable" pour ne pas confirmer l'existence au partenaire non autorisé.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"TRANSACTION_NOT_FOUND"</span>,  <span class="cm">// intentionnellement identique au 404</span>
+    <span class="p">"message"</span>: <span class="s">"Transaction introuvable ou non accessible."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_6f7g8h9i..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 404 Introuvable -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">404</span>
+            <div><div class="sc-title">Transaction introuvable</div><div class="sc-desc">Aucune transaction ne correspond à ce transaction_id dans la base CHC.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"TRANSACTION_NOT_FOUND"</span>,
+    <span class="p">"message"</span>: <span class="s">"Transaction introuvable ou non accessible."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-XXXXX"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_7g8h9i0j..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ③ POST /wallet/confirm -->
+<div class="section" id="ep-confirm">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Confirmer le paiement wallet</div></div>
+  <p class="section-sub">Étapes <strong>⑦ ⑧ ⑨ ⑩</strong> — Après réception du <code style="font-family:var(--mono);font-size:12px;">credit_token</code>, Wallet Partenaire soumet la confirmation de crédit. CHC notifie RIA de la finalisation.</p>
+
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="badge badge-post">POST</span>
+      <div>
+        <div class="ep-path"><span class="base">/v1</span>/wallet/confirm</div>
+        <div class="ep-desc">Confirmer le crédit wallet après validation RIA + AML</div>
+      </div>
+    </div>
+    <div class="ep-body">
+
+      <div class="callout callout-danger">
+        <span class="callout-icon">🔒</span>
+        <div class="callout-body">Le <strong>credit_token</strong> (obtenu via <code style="font-family:var(--mono);font-size:11px;">GET /wallet/status</code>) est <strong>obligatoire</strong> et à usage unique. Il expire <strong>15 minutes</strong> après émission. Le crédit du compte client ne doit être effectué par Wallet Partenaire qu'après réception du <code style="font-family:var(--mono);font-size:11px;">status: CRÉDITÉE_WALLET</code> en réponse. <strong>Toute tentative sans token valide sera rejetée (403) et journalisée.</strong></div>
+      </div>
+
+      <div class="sub-title">Corps de la requête</div>
+      <div class="code-wrap">
+        <span class="code-lang">JSON</span>
+        <pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"credit_token"</span>: <span class="s">"ctk_9f2a1b3c4d5e..."</span>,
+  <span class="p">"wallet_account_id"</span>: <span class="s">"WP-ACC-00934521"</span>,
+  <span class="p">"amount_to_credit"</span>: <span class="n">250000</span>,
+  <span class="p">"currency"</span>: <span class="s">"MRU"</span>
+<span class="k">}</span></pre>
+      </div>
+
+      <div class="sub-title">Champs du corps</div>
+      <table class="ptable">
+        <thead><tr><th>Champ</th><th>Type</th><th>Requis</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="pname">transaction_id</td><td class="ptype">string</td><td class="preq">● Requis</td><td class="pdesc">Identifiant CHC de la transaction</td></tr>
+          <tr><td class="pname">credit_token</td><td class="ptype">string</td><td class="preq">● Requis</td><td class="pdesc">Token de crédit à usage unique, obtenu via GET /wallet/status</td></tr>
+          <tr><td class="pname">wallet_account_id</td><td class="ptype">string</td><td class="preq">● Requis</td><td class="pdesc">Doit correspondre au wallet_account_id de la demande initiale</td></tr>
+          <tr><td class="pname">amount_to_credit</td><td class="ptype">integer</td><td class="preq">● Requis</td><td class="pdesc">Montant en unités entières (MRU) — doit correspondre au montant validé</td></tr>
+          <tr><td class="pname">currency</td><td class="ptype">string (ISO 4217)</td><td class="preq">● Requis</td><td class="pdesc">Devise — toujours <code style="font-family:var(--mono);font-size:11px;">MRU</code> pour les paiements locaux</td></tr>
+        </tbody>
+      </table>
+
+      <div class="sub-title">Réponse (200 OK)</div>
+      <div class="code-wrap">
+        <span class="code-lang">JSON</span>
+        <pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"payment_status"</span>: <span class="s">"CRÉDITÉE_WALLET"</span>,
+  <span class="p">"credited_at"</span>: <span class="s">"2024-06-15T14:36:45Z"</span>,
+  <span class="p">"wallet_account_id"</span>: <span class="s">"WP-ACC-00934521"</span>,
+  <span class="p">"amount_credited"</span>: <span class="n">250000</span>,
+  <span class="p">"currency"</span>: <span class="s">"MRU"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"ria_confirmation_code"</span>: <span class="s">"RIA-CONF-9876543"</span>,
+  <span class="p">"chc_receipt_id"</span>: <span class="s">"RCP-W-20240615-00456"</span>
+<span class="k">}</span></pre>
+      </div>
+
+      <div class="scenarios-wrap">
+        <div class="scenarios-label">Exemples de réponses par scénario</div>
+        <div class="scenario-tabs">
+          <div class="stab s-ok  active" onclick="switchTab(this,'con')">200 · Crédité</div>
+          <div class="stab s-err"        onclick="switchTab(this,'con')">403 · Token expiré</div>
+          <div class="stab s-err"        onclick="switchTab(this,'con')">403 · Token déjà utilisé</div>
+          <div class="stab s-err"        onclick="switchTab(this,'con')">403 · Mauvais wallet</div>
+          <div class="stab s-warn"       onclick="switchTab(this,'con')">422 · Montant incorrect</div>
+          <div class="stab s-err"        onclick="switchTab(this,'con')">503 · RIA indisponible</div>
+        </div>
+
+        <!-- 200 Crédité -->
+        <div class="scenario-panel active">
+          <div class="scenario-header ok">
+            <span class="sc-http ok">200</span>
+            <div><div class="sc-title">Wallet crédité avec succès</div><div class="sc-desc">Le crédit est confirmé côté CHC et RIA. La transaction est finalisée. Wallet Partenaire peut maintenant créditer le compte du client.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"payment_status"</span>: <span class="s">"CRÉDITÉE_WALLET"</span>,
+  <span class="p">"credited_at"</span>: <span class="s">"2024-06-15T14:36:45Z"</span>,
+  <span class="p">"wallet_account_id"</span>: <span class="s">"WP-ACC-00934521"</span>,
+  <span class="p">"amount_credited"</span>: <span class="n">250000</span>,
+  <span class="p">"currency"</span>: <span class="s">"MRU"</span>,
+  <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>,
+  <span class="p">"ria_confirmation_code"</span>: <span class="s">"RIA-CONF-9876543"</span>,
+  <span class="p">"chc_receipt_id"</span>: <span class="s">"RCP-W-20240615-00456"</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Token expiré -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">403</span>
+            <div><div class="sc-title">Credit token expiré</div><div class="sc-desc">Le credit_token a une durée de validité de 15 minutes. Passé ce délai, il faut rappeler GET /wallet/status pour en obtenir un nouveau.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"INVALID_CREDIT_TOKEN"</span>,
+    <span class="p">"message"</span>: <span class="s">"Le credit_token a expiré."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+      <span class="p">"reason"</span>: <span class="s">"TOKEN_EXPIRED"</span>,
+      <span class="p">"expired_at"</span>: <span class="s">"2024-06-15T14:49:10Z"</span>,
+      <span class="p">"action"</span>: <span class="s">"Appeler GET /v1/wallet/status/{id} pour un nouveau token"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_8h9i0j1k..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Token déjà utilisé -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">403</span>
+            <div><div class="sc-title">Credit token déjà utilisé</div><div class="sc-desc">Le credit_token est à usage unique. Une tentative de réutilisation est journalisée comme tentative de double crédit.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"INVALID_CREDIT_TOKEN"</span>,
+    <span class="p">"message"</span>: <span class="s">"Le credit_token a déjà été utilisé."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+      <span class="p">"reason"</span>: <span class="s">"TOKEN_ALREADY_USED"</span>,
+      <span class="p">"used_at"</span>: <span class="s">"2024-06-15T14:36:45Z"</span>,
+      <span class="p">"current_status"</span>: <span class="s">"CRÉDITÉE_WALLET"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_9i0j1k2l..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Mauvais wallet -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">403</span>
+            <div><div class="sc-title">Wallet account non autorisé</div><div class="sc-desc">Le wallet_account_id soumis ne correspond pas à celui enregistré lors de la demande initiale (POST /wallet/request).</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"WALLET_ACCOUNT_MISMATCH"</span>,
+    <span class="p">"message"</span>: <span class="s">"Le wallet_account_id ne correspond pas à la transaction."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+      <span class="p">"reason"</span>: <span class="s">"ACCOUNT_ID_MISMATCH"</span>
+      <span class="cm">// Le wallet_account_id attendu n'est pas divulgué pour des raisons de sécurité</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_0j1k2l3m..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 422 Montant incorrect -->
+        <div class="scenario-panel">
+          <div class="scenario-header warn">
+            <span class="sc-http warn">422</span>
+            <div><div class="sc-title">Montant incorrect</div><div class="sc-desc">Le montant soumis dans amount_to_credit ne correspond pas au montant validé par RIA. Le montant attendu est retourné pour correction.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"AMOUNT_MISMATCH"</span>,
+    <span class="p">"message"</span>: <span class="s">"Le montant soumis ne correspond pas au montant validé."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+      <span class="p">"amount_submitted"</span>: <span class="n">200000</span>,
+      <span class="p">"amount_expected"</span>: <span class="n">250000</span>,
+      <span class="p">"currency"</span>: <span class="s">"MRU"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_1k2l3m4n..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 503 RIA indisponible -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">503</span>
+            <div><div class="sc-title">API RIA temporairement indisponible</div><div class="sc-desc">CHC n'a pas pu confirmer la transaction auprès de RIA. La transaction reste en statut VALIDÉE_PAR_RIA. Réessayer après le délai retry_after.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"RIA_UNAVAILABLE"</span>,
+    <span class="p">"message"</span>: <span class="s">"L'API RIA est temporairement indisponible. Réessayez."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+      <span class="p">"current_status"</span>: <span class="s">"VALIDÉE_PAR_RIA"</span>,  <span class="cm">// statut inchangé</span>
+      <span class="p">"retry_after"</span>: <span class="n">30</span>,  <span class="cm">// secondes avant de réessayer</span>
+      <span class="p">"credit_token_still_valid"</span>: <span class="bo">true</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_2l3m4n5o..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ④ PUT /wallet/cancel -->
+<div class="section" id="ep-cancel">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Annuler une transaction</div></div>
+  <p class="section-sub">Annulation possible uniquement si la transaction est au statut <code style="font-family:var(--mono);font-size:12px;">INITIÉE</code> ou <code style="font-family:var(--mono);font-size:12px;">EN_COURS_DE_VÉRIFICATION</code>. Toute transaction déjà confirmée ou créditée ne peut être annulée.</p>
+
+  <div class="ep-card">
+    <div class="ep-header">
+      <span class="badge badge-put">PUT</span>
+      <div>
+        <div class="ep-path"><span class="base">/v1</span>/wallet/cancel/{transaction_id}</div>
+        <div class="ep-desc">Annuler une transaction wallet avant exécution du crédit</div>
+      </div>
+    </div>
+    <div class="ep-body">
+      <div class="sub-title">Corps de la requête</div>
+      <div class="code-wrap">
+        <span class="code-lang">JSON</span>
+        <pre><span class="k">{</span>
+  <span class="p">"reason"</span>: <span class="s">"CLIENT_REQUEST"</span>,    <span class="cm">// CLIENT_REQUEST | TIMEOUT | TECHNICAL_ERROR</span>
+  <span class="p">"notes"</span>: <span class="s">"Le client a demandé l'annulation"</span>
+<span class="k">}</span></pre>
+      </div>
+
+      <div class="sub-title">Réponse (200 OK)</div>
+      <div class="code-wrap">
+        <span class="code-lang">JSON</span>
+        <pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"ANNULÉE"</span>,
+  <span class="p">"cancelled_at"</span>: <span class="s">"2024-06-15T14:40:00Z"</span>,
+  <span class="p">"reason"</span>: <span class="s">"CLIENT_REQUEST"</span>
+<span class="k">}</span></pre>
+      </div>
+
+      <div class="scenarios-wrap">
+        <div class="scenarios-label">Exemples de réponses par scénario</div>
+        <div class="scenario-tabs">
+          <div class="stab s-ok  active" onclick="switchTab(this,'can')">200 · Annulée</div>
+          <div class="stab s-err"        onclick="switchTab(this,'can')">403 · Déjà créditée</div>
+          <div class="stab s-err"        onclick="switchTab(this,'can')">403 · Validée par RIA</div>
+          <div class="stab s-err"        onclick="switchTab(this,'can')">404 · Introuvable</div>
+        </div>
+
+        <!-- 200 Annulée -->
+        <div class="scenario-panel active">
+          <div class="scenario-header ok">
+            <span class="sc-http ok">200</span>
+            <div><div class="sc-title">Transaction annulée avec succès</div><div class="sc-desc">La transaction était au statut INITIÉE ou EN_COURS_DE_VÉRIFICATION et a pu être annulée.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+  <span class="p">"status"</span>: <span class="s">"ANNULÉE"</span>,
+  <span class="p">"cancelled_at"</span>: <span class="s">"2024-06-15T14:40:00Z"</span>,
+  <span class="p">"reason"</span>: <span class="s">"CLIENT_REQUEST"</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Déjà créditée -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">403</span>
+            <div><div class="sc-title">Transaction déjà créditée</div><div class="sc-desc">Le wallet a déjà été crédité — la transaction est close et ne peut pas être annulée.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"CANNOT_CANCEL"</span>,
+    <span class="p">"message"</span>: <span class="s">"La transaction ne peut pas être annulée dans son état actuel."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+      <span class="p">"current_status"</span>: <span class="s">"CRÉDITÉE_WALLET"</span>,
+      <span class="p">"reason"</span>: <span class="s">"La transaction a déjà été créditée sur le wallet client."</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_3m4n5o6p..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 403 Validée par RIA -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">403</span>
+            <div><div class="sc-title">Transaction validée par RIA — non annulable</div><div class="sc-desc">RIA a déjà validé la transaction. Elle ne peut plus être annulée côté CHC ; il faut contacter RIA directement pour un éventuel remboursement.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"CANNOT_CANCEL"</span>,
+    <span class="p">"message"</span>: <span class="s">"La transaction ne peut pas être annulée dans son état actuel."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+      <span class="p">"current_status"</span>: <span class="s">"VALIDÉE_PAR_RIA"</span>,
+      <span class="p">"reason"</span>: <span class="s">"Transaction validée par RIA — contacter RIA pour toute demande de remboursement."</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_4n5o6p7q..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+
+        <!-- 404 Introuvable -->
+        <div class="scenario-panel">
+          <div class="scenario-header err">
+            <span class="sc-http err">404</span>
+            <div><div class="sc-title">Transaction introuvable</div><div class="sc-desc">Aucune transaction ne correspond à ce transaction_id, ou elle appartient à un autre partenaire.</div></div>
+          </div>
+          <div class="code-wrap"><pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"TRANSACTION_NOT_FOUND"</span>,
+    <span class="p">"message"</span>: <span class="s">"Transaction introuvable ou non accessible."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-XXXXX"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_5o6p7q8r..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WEBHOOKS ══ -->
+<div class="section" id="webhooks">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Webhooks</div></div>
+  <p class="section-sub">CHC envoie des notifications en temps réel vers l'URL de callback Wallet Partenaire définie dans <code style="font-family:var(--mono);font-size:12px;">POST /wallet/request</code>. Chaque payload est signé HMAC-SHA256.</p>
+
+  <div class="callout callout-info">
+    <span class="callout-icon">🔐</span>
+    <div class="callout-body">Chaque webhook inclut le header <code style="font-family:var(--mono);font-size:11px;">X-CHC-Signature: sha256=&lt;hmac&gt;</code>. Wallet Partenaire <strong>doit vérifier cette signature</strong> avant tout traitement. La clé secrète HMAC est fournie lors de l'onboarding partenaire.</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">
+    <div class="webhook-card"><div class="wh-event">transaction.ready_for_credit</div><div class="wh-desc">RIA validé + AML OK — le credit_token est disponible pour confirmer le crédit</div></div>
+    <div class="webhook-card"><div class="wh-event">transaction.credited</div><div class="wh-desc">Confirmation finale : wallet crédité et transaction clôturée côté CHC et RIA</div></div>
+    <div class="webhook-card"><div class="wh-event">transaction.rejected</div><div class="wh-desc">Transaction rejetée par RIA ou bloquée définitivement par le moteur AML</div></div>
+    <div class="webhook-card"><div class="wh-event">transaction.pending_review</div><div class="wh-desc">Alerte AML déclenchée — en attente de validation superviseur CHC</div></div>
+    <div class="webhook-card"><div class="wh-event">transaction.cancelled</div><div class="wh-desc">Transaction annulée (demande client, timeout ou erreur technique)</div></div>
+    <div class="webhook-card"><div class="wh-event">transaction.aml_blocked</div><div class="wh-desc">Transaction bloquée automatiquement par le moteur AML — non récupérable</div></div>
+  </div>
+
+  <div class="sub-title" style="margin-top:22px;">Exemple de payload webhook</div>
+  <div class="code-wrap">
+    <span class="code-lang">JSON</span>
+    <pre><span class="cm">// POST https://api.wallet-partenaire.mr/webhooks/chc</span>
+<span class="cm">// Headers: X-CHC-Signature: sha256=abc123..., Content-Type: application/json</span>
+
+<span class="k">{</span>
+  <span class="p">"event"</span>: <span class="s">"transaction.ready_for_credit"</span>,
+  <span class="p">"event_id"</span>: <span class="s">"evt_7f3a2b1c9d8e..."</span>,
+  <span class="p">"occurred_at"</span>: <span class="s">"2024-06-15T14:34:10Z"</span>,
+  <span class="p">"data"</span>: <span class="k">{</span>
+    <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+    <span class="p">"status"</span>: <span class="s">"VALIDÉE_PAR_RIA"</span>,
+    <span class="p">"credit_token"</span>: <span class="s">"ctk_9f2a1b3c4d5e..."</span>,
+    <span class="p">"credit_token_expires_at"</span>: <span class="s">"2024-06-15T14:49:10Z"</span>,
+    <span class="p">"amount"</span>: <span class="k">{</span> <span class="p">"value"</span>: <span class="n">250000</span>, <span class="p">"currency"</span>: <span class="s">"MRU"</span> <span class="k">}</span>,
+    <span class="p">"ria_reference"</span>: <span class="s">"RIA-2024-78432156"</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre>
+  </div>
+
+  <div class="callout callout-warn" style="margin-top:16px;">
+    <span class="callout-icon">↩</span>
+    <div class="callout-body">Wallet Partenaire doit répondre aux webhooks avec un <strong>HTTP 200</strong> dans les <strong>5 secondes</strong>. En l'absence de réponse, CHC retentera jusqu'à <strong>3 fois</strong> avec un délai exponentiel (30s, 2min, 10min).</div>
+  </div>
+</div>
+
+<!-- ══ AML / KYC ══ -->
+<div class="section" id="aml">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">AML / KYC</div></div>
+  <p class="section-sub">Le double niveau de contrôle (Wallet Partenaire + CHC) garantit une conformité renforcée. Wallet Partenaire applique le KYC à l'entrée ; CHC applique les règles AML à chaque transaction.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:18px 20px;">
+      <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:12px;">🔍 Déclencheurs AML automatiques</div>
+      <table class="ptable" style="margin:0;">
+        <tbody>
+          <tr><td class="pname" style="width:160px;">Montant élevé</td><td class="pdesc">> 500 000 MRU → mise en attente superviseur</td></tr>
+          <tr><td class="pname">Fréquence</td><td class="pdesc">> 3 transactions / 24h / bénéficiaire</td></tr>
+          <tr><td class="pname">Pays à risque</td><td class="pdesc">Origine sur liste FATF → vérification renforcée</td></tr>
+          <tr><td class="pname">Document expiré</td><td class="pdesc">Blocage automatique immédiat</td></tr>
+          <tr><td class="pname">Incohérence KYC</td><td class="pdesc">Données ≠ registre RIA → rejet</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:18px 20px;">
+      <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:12px;">📋 Données KYC obligatoires (Wallet Partenaire → CHC)</div>
+      <table class="ptable" style="margin:0;">
+        <tbody>
+          <tr><td class="pname" style="width:160px;">Nom complet</td><td class="pdesc good">✔ Requis</td></tr>
+          <tr><td class="pname">Date de naissance</td><td class="pdesc good">✔ Requis</td></tr>
+          <tr><td class="pname">Nationalité</td><td class="pdesc good">✔ Requis</td></tr>
+          <tr><td class="pname">Numéro de téléphone</td><td class="pdesc good">✔ Requis</td></tr>
+          <tr><td class="pname">Document ID + photo</td><td class="pdesc good">✔ Requis</td></tr>
+          <tr><td class="pname">Selfie bénéficiaire</td><td class="pdesc good">✔ Requis</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout callout-success" style="margin-top:18px;">
+    <span class="callout-icon">🗄</span>
+    <div class="callout-body"><strong>Conservation des données :</strong> Toutes les données KYC, journaux d'audit et confirmations de transaction sont conservés <strong>10 ans minimum</strong>, conformément aux exigences de la Banque Centrale de Mauritanie (BCM).</div>
+  </div>
+</div>
+
+<!-- ══ ERRORS ══ -->
+<div class="section" id="errors">
+  <div class="section-head"><div class="section-bar"></div><div class="section-title">Codes d'erreur</div></div>
+  <p class="section-sub">Toutes les erreurs suivent la même structure JSON. Le champ <code style="font-family:var(--mono);font-size:12px;">request_id</code> permet de tracer la requête dans les journaux CHC.</p>
+
+  <div class="code-wrap" style="margin-bottom:18px;">
+    <span class="code-lang">JSON — Structure standard erreur</span>
+    <pre><span class="k">{</span>
+  <span class="p">"error"</span>: <span class="k">{</span>
+    <span class="p">"code"</span>: <span class="s">"AML_BLOCKED"</span>,
+    <span class="p">"message"</span>: <span class="s">"La transaction a été bloquée par le moteur AML."</span>,
+    <span class="p">"details"</span>: <span class="k">{</span>
+      <span class="p">"transaction_id"</span>: <span class="s">"CHC-TXN-20240615-00456"</span>,
+      <span class="p">"triggered_rule"</span>: <span class="s">"HIGH_FREQUENCY"</span>
+    <span class="k">}</span>,
+    <span class="p">"request_id"</span>: <span class="s">"req_9a8b7c6d5e4f..."</span>
+  <span class="k">}</span>
+<span class="k">}</span></pre>
+  </div>
+
+  <table class="err-table">
+    <thead><tr><th>Code erreur</th><th>HTTP</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td class="pname">TRANSACTION_NOT_FOUND</td><td class="ptype">404</td><td class="pdesc">Référence RIA introuvable</td></tr>
+      <tr><td class="pname">TRANSACTION_NOT_PAYABLE</td><td class="ptype">403</td><td class="pdesc">Statut RIA non payable au moment de la requête</td></tr>
+      <tr><td class="pname">AML_BLOCKED</td><td class="ptype">403</td><td class="pdesc">Transaction bloquée définitivement par le moteur AML CHC</td></tr>
+      <tr><td class="pname">IDENTITY_MISMATCH</td><td class="ptype">422</td><td class="pdesc">Données KYC incohérentes avec les données RIA</td></tr>
+      <tr><td class="pname">INVALID_CREDIT_TOKEN</td><td class="ptype">403</td><td class="pdesc">credit_token absent, expiré ou déjà utilisé</td></tr>
+      <tr><td class="pname">AMOUNT_MISMATCH</td><td class="ptype">422</td><td class="pdesc">Montant soumis différent du montant validé</td></tr>
+      <tr><td class="pname">DUPLICATE_TRANSACTION</td><td class="ptype">409</td><td class="pdesc">X-Idempotency-Key déjà utilisée — la transaction existante est retournée</td></tr>
+      <tr><td class="pname">INVALID_KYC_DATA</td><td class="ptype">400</td><td class="pdesc">Données KYC manquantes ou malformées dans le corps</td></tr>
+      <tr><td class="pname">UNAUTHORIZED_PARTNER</td><td class="ptype">401</td><td class="pdesc">X-Partner-Key invalide ou wallet non autorisé</td></tr>
+      <tr><td class="pname">CANNOT_CANCEL</td><td class="ptype">403</td><td class="pdesc">Transaction dans un statut non annulable</td></tr>
+      <tr><td class="pname">RIA_UNAVAILABLE</td><td class="ptype">503</td><td class="pdesc">API RIA temporairement indisponible — réessayer après 30 secondes</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</main>
+
+<script>
+function switchTab(clickedTab, group) {
+  const wrap = clickedTab.closest('.scenarios-wrap');
+  wrap.querySelectorAll('.stab').forEach(t => t.classList.remove('active'));
+  wrap.querySelectorAll('.scenario-panel').forEach(p => p.classList.remove('active'));
+  clickedTab.classList.add('active');
+  const idx = [...wrap.querySelectorAll('.stab')].indexOf(clickedTab);
+  wrap.querySelectorAll('.scenario-panel')[idx].classList.add('active');
+}
+
+const links = document.querySelectorAll('nav a');
+const ids   = [...document.querySelectorAll('[id]')];
+window.addEventListener('scroll', () => {
+  let cur = '';
+  ids.forEach(el => { if (window.scrollY >= el.offsetTop - 90) cur = el.id; });
+  links.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + cur);
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
